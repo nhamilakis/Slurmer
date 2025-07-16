@@ -76,16 +76,20 @@ pub struct App {
 
 impl App {
     /// Create a new application instance
-    pub fn new() -> Result<Self> {
+    pub fn new(no_user: bool, refresh_interval: Option<u64>) -> Result<Self> {
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .enable_all()
             .build()
             .expect("Failed to create Tokio runtime");
 
         // Default username for squeue
-        let username = get_username();
+        let username = match no_user {
+          true => None,
+          false => Some(get_username()),
+        };
+        
         let squeue_options = SqueueOptions {
-            user: Some(username),
+            user: username,
             ..Default::default()
         };
 
@@ -95,11 +99,17 @@ impl App {
         let available_states = JobState::get_available_states();
 
         // Default columns and sort options
-        let selected_columns = JobColumn::defaults();
+        let selected_columns = JobColumn::from_env_or_defaults();
         let sort_columns = vec![SortColumn {
             column: JobColumn::Id,
             order: SortOrder::Ascending,
         }];
+
+        // Defaults to 10s
+        let refresh_iterval_param = match refresh_interval {
+            Some(value) => value,
+            None => 10
+        };
 
         Ok(Self {
             running: true,
@@ -114,7 +124,7 @@ impl App {
             script_view: JobScript::new(),
             status_message: String::new(),
             status_timeout: None,
-            job_refresh_interval: 10, // Default to 10 seconds refresh
+            job_refresh_interval: refresh_iterval_param, 
             available_partitions,
             available_qos,
             available_states,

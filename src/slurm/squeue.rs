@@ -12,6 +12,7 @@ pub struct SqueueOptions {
     pub user: Option<String>,
     pub states: Vec<JobState>,
     pub partitions: Vec<String>,
+    pub accounts: Vec<String>,
     pub qos: Vec<String>,
     pub name_filter: Option<String>,
     pub node_filter: Option<String>,
@@ -32,6 +33,7 @@ impl Default for SqueueOptions {
             user: Some(username),
             states: Vec::new(),
             partitions: Vec::new(),
+            accounts: Vec::new(),
             qos: Vec::new(),
             name_filter: None,
             node_filter: None,
@@ -88,6 +90,13 @@ impl SqueueOptions {
             let qos = self.qos.join(",");
             args.push("--qos".to_string());
             args.push(qos);
+        }
+
+        // account filter
+        if !self.accounts.is_empty() {
+            let accounts = self.accounts.join(",");
+            args.push("--account".to_string());
+            args.push(accounts);
         }
 
         // Name filter is now handled internally by the application

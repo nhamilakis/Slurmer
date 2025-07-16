@@ -1,6 +1,7 @@
 pub mod event;
 pub mod file_watcher;
 
+
 /// Returns the current username from the environment
 pub fn get_username() -> String {
     std::env::var("USER").unwrap_or_else(|_| "unknown".to_string())
