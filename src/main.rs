@@ -33,6 +33,9 @@ struct Cli {
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
+
+    // Initialize debug mode
+    utils::debug::init_debug(cli.debug);
     
     // Setup terminal
     enable_raw_mode()?;

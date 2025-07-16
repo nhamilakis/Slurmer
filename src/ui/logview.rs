@@ -11,7 +11,7 @@ use ratatui::{
 use std::{collections::HashMap, iter::once, path::PathBuf, process::Command, time::Duration};
 
 use crate::utils::file_watcher::{FileWatcherError, FileWatcherHandle};
-use crate::debug;
+
 
 /// Type of log to view
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -82,7 +82,6 @@ impl LogView {
 
     /// Show the log view for a specific job
     pub fn show(&mut self, job_id: String) {
-        debug!("JOB_ID: {:#?}", job_id);
         self.change_job(job_id);
         self.visible = true;
     }
@@ -107,8 +106,6 @@ impl LogView {
 
         // Fetch the log file paths
         self.fetch_log_paths();
-        debug!("STDOUT: {:#?}", self.stdout_path);
-        debug!("STDERR: {:#?}", self.stderr_path);
 
         // Setup file watcher if needed
         if self.file_watcher.is_none() {
@@ -141,18 +138,14 @@ impl LogView {
                     // File path exists, set status to waiting for content
                     watcher.set_file_path(Some(PathBuf::from(&p)));
                     self.file_status = LogFileStatus::Waiting;
-                    debug!("Loading FILE: {:#?}", self.file_status);
                 }
                 _ => {
                     // Either no path or empty path
                     watcher.set_file_path(None);
                     self.file_status = LogFileStatus::NotFound;
                     self.content = String::new();
-                    debug!("Loading FILE: {:#?}", self.file_status);
                 }
             }
-        } else {
-            debug!("Not going into first if");
         }
         self.check_refresh();
     }
@@ -281,7 +274,6 @@ impl LogView {
             .wrap(Wrap { trim: false })
             .scroll((self.scroll_position as u16, 0));
 
-        debug!("paragraph: {:#?}", log_paragraph);
 
         frame.render_widget(log_paragraph, log_area);
     }

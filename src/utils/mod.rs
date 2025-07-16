@@ -1,6 +1,6 @@
 pub mod event;
 pub mod file_watcher;
-
+pub mod debug;
 
 /// Returns the current username from the environment
 pub fn get_username() -> String {
