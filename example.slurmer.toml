@@ -1,0 +1,46 @@
+# Set which columns are shown by default
+# columns = ["ID", "NAME","USER", "State", "Time", "Node", "CPUs", "Memory", "Partition", "QoS"]
+
+# Interval at which to refresh UI (in seconds).
+refresh_interval = 10
+
+[filters]
+
+# Filter shown jobs by user 
+# Value: list<string> (usernames, defaults to current user only)
+# by_user = []
+
+# Filter shown nodes 
+# Value: string (accepts regex)
+by_node = ""
+
+# Filter shown jobs
+# Value: string (accepts regex)
+by_jobname = ""
+
+# Filter shown jobs by account
+# Value: list<string> (slurm account name)
+by_account = []
+
+# Filter shown jobs by state
+# Values: list<string> 
+# Valid Types : "Pending | PD", "RUNNING | R", "COMPLETED | CD", "FAILED | F", 
+# "CANCELLED | CA", "TIMEOUT | TO", "NODE_FAIL | NF", "PREEMPTED | PR",  "BOOT_FAIL | BF"
+by_state = []
+
+# Filter shown jobs by QoS
+# Value: string (valid QoS, from slurmdb)
+by_qos = []
+
+# Filter shown jobs by partition
+# Value: list<string>
+by_partition = []
+
+[theme]
+# Color of text in logview.
+# Values: any ratatui color
+log_text_color = "White"
+
+# Color of border text in logview.
+# Values: any ratatui color
+log_border_text_color = "Cyan"
