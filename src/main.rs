@@ -7,6 +7,17 @@ use crossterm::{
 use ratatui::{backend::CrosstermBackend, Terminal};
 use std::io;
 
+// Macro print using debug flag
+#[macro_export]
+macro_rules! debug_print {
+    ($($arg:tt)*) => {
+        if $crate::utils::debug::is_debug_enabled() {
+            let msg = format!("[DEBUG] {}", format!($($arg)*));
+            $crate::utils::debug::write_to_debug_file(&format!("{}\n", msg));
+        }
+    };
+}
+
 mod app;
 mod slurm;
 mod ui;
@@ -14,7 +25,11 @@ mod utils;
 
 use app::App;
 
+
 fn main() -> Result<()> {
+    // Set debug logs (maybe that could be a flag somehow ?)
+    utils::debug::init_debug(false);
+    
     // Load configurations
     let config = utils::conf::Config::load()?;
 

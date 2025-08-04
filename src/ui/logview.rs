@@ -3,14 +3,16 @@ use crossbeam::channel::{unbounded, Receiver};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{
     layout::Rect,
-    style::{Color, Modifier, Style},
+    style::{Modifier, Style},
     text::{Line, Span, Text},
     widgets::{Block, Borders, Clear, Paragraph, Wrap},
     Frame,
 };
+use std::rc::Rc;
 use std::{collections::HashMap, iter::once, path::PathBuf, process::Command, time::Duration};
 
 use crate::utils::file_watcher::{FileWatcherError, FileWatcherHandle};
+use super::theme::Theme;
 
 /// Type of log to view
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,6 +51,7 @@ pub struct LogView {
     refresh_interval: Duration,
     /// Indicates the status of the current log file
     file_status: LogFileStatus,
+    pub theme: Rc<Theme>,
 }
 
 /// Status of the log file being watched
@@ -63,7 +66,7 @@ enum LogFileStatus {
 }
 
 impl LogView {
-    pub fn new() -> Self {
+    pub fn new(theme: Rc<Theme>) -> Self {
         Self {
             visible: false,
             job_id: None,
@@ -76,6 +79,7 @@ impl LogView {
             file_receiver: None,
             refresh_interval: Duration::from_secs(2),
             file_status: LogFileStatus::NotFound,
+            theme: theme,
         }
     }
 
@@ -263,12 +267,12 @@ impl LogView {
         // eprintln!("fit_text: {}", log_text);
 
         let log_paragraph = Paragraph::new(fit_text)
-            .style(Style::default().fg(Color::White))
+            .style(Style::default().fg(self.theme.logview.log_text_color))
             .block(
                 Block::default()
                     .title(format!("{}{}", title, help_text))
                     .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::Cyan)),
+                    .border_style(Style::default().fg(self.theme.logview.border_text_color)),
             )
             .wrap(Wrap { trim: false })
             .scroll((self.scroll_position as u16, 0));

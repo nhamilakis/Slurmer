@@ -1,6 +1,8 @@
 pub mod event;
 pub mod file_watcher;
 pub mod conf;
+pub mod debug;
+
 
 
 /// Truncate a string to a maximum length, appending an ellipsis if truncated

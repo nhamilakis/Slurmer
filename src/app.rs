@@ -1,3 +1,4 @@
+use std::rc::Rc;
 use color_eyre::Result;
 use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent};
 use ratatui::{
@@ -24,6 +25,7 @@ use crate::{
         jobslist::JobsList,
         layout::{centered_popup_area, draw_footer, draw_header, draw_main_layout},
         logview::LogView,
+        theme::Theme,
     },
     utils::{
         event::{Event as AppEvent, EventConfig, EventHandler},
@@ -70,6 +72,8 @@ pub struct App {
     pub selected_columns: Vec<JobColumn>,
     /// Sort columns
     pub sort_columns: Vec<SortColumn>,
+    /// Application theme
+    pub theme: Rc<Theme>,
     /// Confirm cancel popup state
     cancel_confirm: bool,
 }
@@ -84,6 +88,8 @@ impl App {
 
         // Load default options for squeue
         let squeue_options = SqueueOptions::from_config(&config);
+
+        let theme = Rc::new(Theme::new(&config));
 
         // Get available partitions and QOS
         let available_partitions = runtime.block_on(async { get_partitions().await })?;
@@ -106,7 +112,7 @@ impl App {
             last_refresh: Instant::now(),
             filter_popup: FilterPopup::new(),
             columns_popup: ColumnsPopup::new(selected_columns.clone(), sort_columns.clone()),
-            log_view: LogView::new(),
+            log_view: LogView::new(theme.clone()),
             script_view: JobScript::new(),
             status_message: String::new(),
             status_timeout: None,
@@ -116,6 +122,7 @@ impl App {
             available_states,
             selected_columns,
             sort_columns,
+            theme,
             cancel_confirm: false,
         })
     }

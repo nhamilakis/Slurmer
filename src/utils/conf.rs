@@ -14,7 +14,8 @@ pub struct UIFilters {
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
 pub struct UITheme {
-    pub log_text_colors: String,
+    pub log_text_color: String,
+    pub log_border_text_color: String,
 }
 
 #[derive(Debug, PartialEq, Deserialize, Serialize)]
@@ -45,7 +46,8 @@ impl Default for Config {
                 by_partition: vec![],
             },
             theme: UITheme { 
-                log_text_colors: "White".to_string()
+                log_text_color: "White".to_string(),
+                log_border_text_color: "Cyan".to_string(),
             }
         }
     }
