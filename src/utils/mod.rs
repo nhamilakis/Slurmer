@@ -1,10 +1,7 @@
 pub mod event;
 pub mod file_watcher;
+pub mod conf;
 
-/// Returns the current username from the environment
-pub fn get_username() -> String {
-    std::env::var("USER").unwrap_or_else(|_| "unknown".to_string())
-}
 
 /// Truncate a string to a maximum length, appending an ellipsis if truncated
 pub fn _truncate_string(s: &str, max_len: usize) -> String {

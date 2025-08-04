@@ -27,7 +27,7 @@ use crate::{
     },
     utils::{
         event::{Event as AppEvent, EventConfig, EventHandler},
-        get_username,
+        conf::Config
     },
 };
 
@@ -76,18 +76,14 @@ pub struct App {
 
 impl App {
     /// Create a new application instance
-    pub fn new() -> Result<Self> {
+    pub fn new(config: Config) -> Result<Self> {
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .enable_all()
             .build()
             .expect("Failed to create Tokio runtime");
 
-        // Default username for squeue
-        let username = get_username();
-        let squeue_options = SqueueOptions {
-            user: Some(username),
-            ..Default::default()
-        };
+        // Load default options for squeue
+        let squeue_options = SqueueOptions::from_config(&config);
 
         // Get available partitions and QOS
         let available_partitions = runtime.block_on(async { get_partitions().await })?;
@@ -95,7 +91,7 @@ impl App {
         let available_states = JobState::get_available_states();
 
         // Default columns and sort options
-        let selected_columns = JobColumn::defaults();
+        let selected_columns = JobColumn::from_config(&config);
         let sort_columns = vec![SortColumn {
             column: JobColumn::Id,
             order: SortOrder::Ascending,
@@ -114,7 +110,7 @@ impl App {
             script_view: JobScript::new(),
             status_message: String::new(),
             status_timeout: None,
-            job_refresh_interval: 10, // Default to 10 seconds refresh
+            job_refresh_interval: config.refresh_interval,
             available_partitions,
             available_qos,
             available_states,
@@ -785,8 +781,8 @@ impl App {
         let mut parts = Vec::new();
 
         // User filter
-        if let Some(user) = &self.squeue_options.user {
-            parts.push(format!("user={}", user));
+        if !self.squeue_options.user.is_empty() {
+            parts.push(format!("user={}", self.squeue_options.user.join(",")));
         }
 
         // State filters

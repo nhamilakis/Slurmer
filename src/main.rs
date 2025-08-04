@@ -15,6 +15,9 @@ mod utils;
 use app::App;
 
 fn main() -> Result<()> {
+    // Load configurations
+    let config = utils::conf::Config::load()?;
+
     // Setup terminal
     enable_raw_mode()?;
     let mut stdout = io::stdout();
@@ -23,7 +26,7 @@ fn main() -> Result<()> {
     let mut terminal = Terminal::new(backend)?;
 
     // Create app and run it
-    let mut app = App::new()?;
+    let mut app = App::new(config)?;
     let result = app.run(&mut terminal);
 
     // Restore terminal

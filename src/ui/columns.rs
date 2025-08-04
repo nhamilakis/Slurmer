@@ -7,6 +7,8 @@ use ratatui::{
     Frame,
 };
 
+use crate::utils::conf::Config;
+
 /// Available columns for display in job list
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum JobColumn {
@@ -103,6 +105,31 @@ impl JobColumn {
         }
     }
 
+    // Parse a string to a column value
+    fn from_str(s: &str) -> Option<JobColumn> {
+        match s.to_lowercase().as_str() {
+            "id" => Some(JobColumn::Id),
+            "name" => Some(JobColumn::Name),
+            "user" => Some(JobColumn::User),
+            "state" => Some(JobColumn::State),
+            "partition" => Some(JobColumn::Partition),
+            "qos" => Some(JobColumn::QoS),
+            "nodes" => Some(JobColumn::Nodes),
+            "node" => Some(JobColumn::Node),
+            "cpus" => Some(JobColumn::CPUs),
+            "time" => Some(JobColumn::Time),
+            "memory" => Some(JobColumn::Memory),
+            "account" => Some(JobColumn::Account),
+            "priority" => Some(JobColumn::Priority),
+            "workdir" => Some(JobColumn::WorkDir),
+            "submittime" => Some(JobColumn::SubmitTime),
+            "starttime" => Some(JobColumn::StartTime),
+            "endtime" => Some(JobColumn::EndTime),
+            "preason" => Some(JobColumn::PReason),
+            _ => None,
+        }
+    }
+
     /// Get all available columns
     pub fn all() -> Vec<JobColumn> {
         vec![
@@ -143,6 +170,14 @@ impl JobColumn {
             JobColumn::Partition,
             JobColumn::QoS,
         ]
+    }
+
+    /// Default columns to display using configurations
+    pub fn from_config(config: &Config) -> Vec<JobColumn> {
+        config.columns
+        .iter()
+        .filter_map(|s| JobColumn::from_str(s))
+        .collect()
     }
 }
 

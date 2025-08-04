@@ -79,7 +79,7 @@ impl FilterPopup {
 
     /// Initialize filter popup with current options
     pub fn initialize(&mut self, options: &SqueueOptions) {
-        self.username = options.user.clone().unwrap_or_default();
+        self.username = options.user.join(",");
         self.name_filter = options.name_filter.clone().unwrap_or_default();
         self.node_filter = options.node_filter.clone().unwrap_or_default();
 
@@ -605,9 +605,9 @@ impl FilterPopup {
                 match self.focus {
                     FilterFocus::Username => {
                         if self.username.is_empty() {
-                            options.user = None;
+                            options.user = vec![];
                         } else {
-                            options.user = Some(self.username.clone());
+                            options.user = self.username.split(",").map(|s| s.to_string()).collect();
                         }
                     }
                     FilterFocus::NameFilter => {

@@ -6,12 +6,14 @@ use std::str::FromStr;
 
 use super::Job;
 use super::JobState;
+use crate::utils::conf::Config;
 
 #[derive(Debug, Clone)]
 pub struct SqueueOptions {
-    pub user: Option<String>,
+    pub user: Vec<String>,
     pub states: Vec<JobState>,
     pub partitions: Vec<String>,
+    pub accounts: Vec<String>,
     pub qos: Vec<String>,
     pub name_filter: Option<String>,
     pub node_filter: Option<String>,
@@ -29,10 +31,11 @@ impl Default for SqueueOptions {
         sorts.insert("i".to_string(), true); // Default sort by job ID ascending
 
         Self {
-            user: Some(username),
+            user: vec![username.to_string()],
             states: Vec::new(),
             partitions: Vec::new(),
             qos: Vec::new(),
+            accounts: Vec::new(),
             name_filter: None,
             node_filter: None,
             format: "%i|%j|%u|%T|%M|%N|%C|%m|%P|%q".to_string(), // JobID|Name|User|State|Time|Nodes|CPUs|Memory|Partition|QOS
@@ -42,6 +45,48 @@ impl Default for SqueueOptions {
 }
 
 impl SqueueOptions {
+    pub fn from_config(config: &Config) -> Self {
+        let mut options = Self::default();
+
+        /* Username */
+        options.user = config.filters.by_user.clone();
+
+        /* By partition */
+        options.partitions = config.filters.by_partition.clone();
+        
+        /* By qos */
+        options.qos = config.filters.by_qos.clone();
+
+        /* By account */
+        options.accounts = config.filters.by_account.clone();
+        
+        /* By jobname  */
+        options.name_filter = match config.filters.by_jobname.trim() {
+            "" => None,
+            s => Some(s.to_string()),
+        };
+        /* By nodename */
+        options.node_filter = match config.filters.by_node.trim() {
+            "" => None,
+            s => Some(s.to_string()),
+        };
+
+        /* By jobstate */
+        options.states = config.filters.by_state
+        .iter()
+        .filter_map(|s| JobState::from_str(s).ok())
+        .collect();
+
+        /*
+            TODO:
+            - should i expose sorts to config ? 
+            - should i expose column format to config ?
+
+         */
+
+        options
+    }
+
     // Get the current format codes as a Vec<&str>
     pub fn format_codes(&self) -> Vec<&str> {
         self.format.split('|').collect()
@@ -52,16 +97,15 @@ impl SqueueOptions {
         let codes = self.format_codes();
         !codes.is_empty() && codes.iter().all(|code| code.starts_with('%'))
     }
-}
 
-impl SqueueOptions {
+
     pub fn to_args(&self) -> Vec<String> {
         let mut args = Vec::new();
 
         // User filter
-        if let Some(user) = &self.user {
+        if !self.user.is_empty() {
             args.push("--user".to_string());
-            args.push(user.clone());
+            args.push(self.user.join(","));
         }
 
         // State filter
@@ -88,6 +132,12 @@ impl SqueueOptions {
             let qos = self.qos.join(",");
             args.push("--qos".to_string());
             args.push(qos);
+        }
+
+        // Account filter
+        if !self.accounts.is_empty() {
+            args.push("--account".to_string());
+            args.push(self.accounts.join(","));
         }
 
         // Name filter is now handled internally by the application
